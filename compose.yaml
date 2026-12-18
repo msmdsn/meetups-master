@@ -1,0 +1,10 @@
+version: "1"
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: "postgres"
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "341meet_89235ups"
+    ports:
+      - "5432:5432"
