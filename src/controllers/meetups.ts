@@ -11,20 +11,20 @@ class MeetupsController {
 
     getById = async (req: Request, res: Response) => {
         const id = req.params.id as string;
-        const data = this.meetupsService.getMeetup(id);
+        const data = await this.meetupsService.getMeetup(id);
 
         res.status(200).json(data);
     }
 
     getAll = async (_: Request, res: Response) => {
-        const data = this.meetupsService.getAllMeetups();
+        const data = await this.meetupsService.getAllMeetups();
         res.status(200).json(data);
     }
 
     create = async (req: Request, res: Response) => {
         const dto = req.body as CreateMeetupDto;
 
-        const result = this.meetupsService.createMeetup(dto);
+        const result = await this.meetupsService.createMeetup(dto);
         res.status(201).json(result);
     }
 

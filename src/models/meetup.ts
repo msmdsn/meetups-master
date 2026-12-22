@@ -6,7 +6,7 @@ export class Meetup {
     title: string;
     description: string;
     tags: string[];     // could be a different entity
-    datetime: string;   // could be a Date object
+    datetime: Date;
     location: string;   // just a name, could be a Geo
 
     constructor({ datetime, description, location, tags, title }: CreateMeetupDto, id?: string) {

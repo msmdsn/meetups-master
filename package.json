@@ -6,14 +6,21 @@
   "private": "true",
   "type": "module",
   "scripts": {
-    "dev": "tsc && node dist/index.js"
+    "migrate": "node-pg-migrate",
+    "start": "tsc && node --env-file=.env dist/index.js",
+    "dev": "node --env-file=.env --import tsx --watch src/index.ts"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "node-pg-migrate": "^9.0.1",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }
 }

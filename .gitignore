@@ -1,3 +1,4 @@
 node_modules
 dist
 compose.yaml
+.env

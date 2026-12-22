@@ -9,46 +9,43 @@ export class MeetupsService {
         this.meetupsRepository = repository;
     }
 
-    getMeetup(id: string) {
-        const entry = this.meetupsRepository.findById(id);
-        if (!entry) throw new Error("Not found");
+    async getMeetup(id: string) {
+        const entry = await this.meetupsRepository.findById(id);
+        if (!entry) throw new Error("Not Found");
 
         return entry;
     }
 
-    getAllMeetups(): Meetup[] {
+    getAllMeetups() {
         return this.meetupsRepository.findAll();
     }
 
-    createMeetup(dto: CreateMeetupDto): Meetup {
+    createMeetup(dto: CreateMeetupDto) {
         const meetup = new Meetup(dto)
         return this.meetupsRepository.insert(meetup);
     }
 
-    updateMeetup(id: string, dto: CreateMeetupDto): void {
-        const existing = this.meetupsRepository.findById(id);
-        if (!existing) throw new Error("Not found");
+    async updateMeetup(id: string, dto: CreateMeetupDto) {
+        const updated = new Meetup(dto, id);
+        const meetup = await this.meetupsRepository.update(updated);
+        if (!meetup) throw new Error("Not Found");
 
-        const updated = new Meetup(dto, existing.id);
-        const status = this.meetupsRepository.update(updated);
-
-        if (!status) throw new Error("Internal");
+        return meetup;
     }
 
-    editMeetup(id: string, dto: UpdateMeetupDto) {
-        const existing = this.meetupsRepository.findById(id);
+    async editMeetup(id: string, dto: UpdateMeetupDto) {
+        const existing = await this.meetupsRepository.findById(id);
         if (!existing) throw new Error("Not found");
 
         const edited = new Meetup({ ...existing, ...dto }, existing.id);
-        const status = this.meetupsRepository.update(edited);
+        const meetup = await this.meetupsRepository.update(edited);
+        if (!meetup) throw new Error("Internal");
 
-        if (!status) throw new Error("Internal");
+        return meetup;
     }
 
-    deleteMeetup(id: string): void {
-        const existing = this.meetupsRepository.findById(id);
-        if (!existing) throw new Error("Not found");
-
-        this.meetupsRepository.remove(id);
+    async deleteMeetup(id: string) {
+        const status = await this.meetupsRepository.remove(id);
+        if (!status) throw new Error("Not Found");
     }
 }

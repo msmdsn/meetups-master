@@ -3,7 +3,9 @@ import { MeetupsController } from "../controllers/meetups.js";
 import { MeetupsRepository } from "../repositories/meetups.js";
 import { MeetupsService } from "../services/meetups.js";
 
-const repository = new MeetupsRepository();
+import { pool } from "../db-connection.js";
+
+const repository = new MeetupsRepository(pool);
 const service = new MeetupsService(repository);
 const controller = new MeetupsController(service); 
 
