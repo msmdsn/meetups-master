@@ -1,0 +1,51 @@
+import type { Request, Response } from "express";
+import type { MeetupsService } from "../services/meetups.js";
+import type { CreateMeetupDto } from "../dto/meetup.js";
+
+class MeetupsController {
+    private meetupsService: MeetupsService
+
+    constructor(service: MeetupsService) {
+        this.meetupsService = service
+    }
+
+    getById = async (req: Request, res: Response) => {
+        const id = req.params.id as string;
+        const data = this.meetupsService.getMeetup(id);
+
+        res.status(200).json(data);
+    }
+
+    getAll = async (_: Request, res: Response) => {
+        const data = this.meetupsService.getAllMeetups();
+        res.status(200).json(data);
+    }
+
+    create = async (req: Request, res: Response) => {
+        const dto = req.body as CreateMeetupDto;
+
+        const result = this.meetupsService.createMeetup(dto);
+        res.status(201).json(result);
+    }
+
+    update = async (req: Request, res: Response) => {
+        const {method, body: dto, params: { id }} = req;
+
+        if (method === "PUT") {
+            this.meetupsService.updateMeetup(id as string, dto)
+        }
+
+        if (method === "PATCH") {
+            this.meetupsService.editMeetup(id as string, dto)
+        }
+
+        res.status(204).send();
+    }
+
+    delete = async (req: Request, res: Response) => {
+        this.meetupsService.deleteMeetup(req.params.id as string)
+        res.status(204).send();
+    }
+}
+
+export { MeetupsController };
