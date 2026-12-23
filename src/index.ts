@@ -1,12 +1,16 @@
 import express from 'express';
 import { meetupsRouter } from './routes/meetups.js';
 import { errorHandler } from './middleware/error-handler.js';
+import { authRouter } from './routes/auth.js';
 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
+
+app.use(authRouter)
 app.use("/meetups", meetupsRouter);
+
 app.use(errorHandler)
 
 app.listen(port, () => console.log(`Server listening on port ${port}`));

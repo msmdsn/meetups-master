@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import type { User } from "../models/user.js";
 
 class UsersRepository {
-    private readonly columns = ["id", "username", "password", "isOrganizer"] as const;
+    private readonly columns = ["id", "username", "password", "\"isOrganizer\""] as const;
     private pool: Pool;
 
     constructor(pool: Pool) {
