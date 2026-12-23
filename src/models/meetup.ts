@@ -5,9 +5,9 @@ export class Meetup {
     id: string;
     title: string;
     description: string;
-    tags: string[];     // could be a different entity
     datetime: Date;
     location: string;   // just a name, could be a Geo
+    tags: string[];     // could be a different entity
 
     constructor({ datetime, description, location, tags, title }: CreateMeetupDto, id?: string) {
         this.id = id ?? uuid();

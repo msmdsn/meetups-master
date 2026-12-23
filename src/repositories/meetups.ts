@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import { Meetup } from "../models/meetup.js";
 
 export class MeetupsRepository {
-    private readonly columns = ["id", "title", "description", "tags", "datetime", "location"];
+    private readonly columns = ["id", "title", "description", "tags", "datetime", "location"] as const;
     private pool: Pool
 
     constructor(pool: Pool) {
@@ -26,21 +26,14 @@ export class MeetupsRepository {
         return result.rows[0];    
     }
 
-    async insert(meetup: Meetup) {
+    async insert({ id, title, description, tags, datetime, location }: Meetup) {
         const columnsString = this.columns.join(",");
 
         const result = await this.pool.query<Meetup>(`
             INSERT INTO Meetups (${columnsString})
-            VALUES ($1, $2, $3, $4, $5, $6)
+            VALUES (${this.columns.map((_, i) => `$${i + 1}`)})
             RETURNING ${columnsString}
-        `, [
-            meetup.id, 
-            meetup.title, 
-            meetup.description, 
-            meetup.tags, 
-            meetup.datetime, 
-            meetup.location
-        ])
+        `, [id, title, description, tags, datetime, location])
 
         return result.rows[0] || null;
     }
