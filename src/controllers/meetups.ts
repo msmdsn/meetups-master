@@ -12,7 +12,6 @@ class MeetupsController {
     getById = async (req: Request, res: Response) => {
         const id = req.params.id as string;
         const data = await this.meetupsService.getMeetup(id);
-
         res.status(200).json(data);
     }
 
@@ -23,7 +22,6 @@ class MeetupsController {
 
     create = async (req: Request, res: Response) => {
         const dto = req.body as CreateMeetupDto;
-
         const result = await this.meetupsService.createMeetup(dto);
         res.status(201).json(result);
     }
@@ -33,7 +31,6 @@ class MeetupsController {
 
         if (method === "PUT")
             await this.meetupsService.updateMeetup(id as string, dto)
-
         if (method === "PATCH") 
             await this.meetupsService.editMeetup(id as string, dto)
 

@@ -6,6 +6,8 @@ import { MeetupsService } from "../services/meetups.js";
 import { pool } from "../db-connection.js";
 import { withAuth } from "../middleware/auth.js";
 import { withWritePermissions } from "../middleware/permissions.js";
+import { withValidation } from "../middleware/validation.js";
+import { createMeetupDtoSchema, updateMeetupDtoSchema } from "../dto/meetup.js";
 
 const repository = new MeetupsRepository(pool);
 const service = new MeetupsService(repository);
@@ -16,7 +18,7 @@ export const meetupsRouter = Router()
     .get("/", controller.getAll)
     .get("/:id", controller.getById)
     .use(withWritePermissions)
-    .post("/", controller.create)
-    .put("/:id", controller.update)
-    .patch("/:id", controller.update)
+    .post("/", withValidation(createMeetupDtoSchema), controller.create)
+    .put("/:id", withValidation(createMeetupDtoSchema), controller.update)
+    .patch("/:id", withValidation(updateMeetupDtoSchema), controller.update)
     .delete("/:id", controller.delete);

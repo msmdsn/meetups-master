@@ -37,7 +37,7 @@ export class MeetupsService {
         const existing = await this.meetupsRepository.findById(id);
         if (!existing) throw new Error("Not found");
 
-        const edited = new Meetup({ ...existing, ...dto }, existing.id);
+        const edited = new Meetup(Object.assign(existing, dto), existing.id);
         const meetup = await this.meetupsRepository.update(edited);
         if (!meetup) throw new Error("Internal");
 

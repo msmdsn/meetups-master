@@ -5,6 +5,8 @@ import { UsersService } from "../services/users.js";
 import { UsersRepository } from "../repositories/users.js";
 import { pool } from "../db-connection.js";
 import { initAuth } from "../middleware/auth.js";
+import { withValidation } from "../middleware/validation.js";
+import { loginDtoSchema, signupDtoSchema } from "../dto/auth.js";
 
 
 const jwtSecret = process.env.JWT_SECRET; 
@@ -22,5 +24,5 @@ const controller = new AuthController(authService, usersService);
 initAuth(usersService, jwtSecret);
 
 export const authRouter = Router()
-    .post("/login", controller.login)
-    .post("/signup", controller.signup);
+    .post("/login", withValidation(loginDtoSchema), controller.login)
+    .post("/signup", withValidation(signupDtoSchema), controller.signup);

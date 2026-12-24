@@ -1,4 +1,17 @@
-import type { User } from "../models/user.js";
+import * as z from "zod";
 
-export type SignupDto = Omit<User, "id">
-export type LoginDto = Pick<SignupDto, "username" | "password">;
+const MIN_PASS_LEN = 8;
+const MAX_PASS_LEN = 16;
+const MAX_USERNAME_LEN = 32;
+
+export const loginDtoSchema = z.object({
+    username: z.string().nonempty().max(MAX_USERNAME_LEN),
+    password: z.string().min(MIN_PASS_LEN).max(MAX_PASS_LEN),
+}) 
+
+export const signupDtoSchema = loginDtoSchema.extend({
+    isOrganizer: z.boolean().optional()
+});
+
+export type LoginDto = z.infer<typeof loginDtoSchema>;
+export type SignupDto = z.infer<typeof signupDtoSchema>
