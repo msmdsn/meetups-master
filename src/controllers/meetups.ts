@@ -31,19 +31,17 @@ class MeetupsController {
     update = async (req: Request, res: Response) => {
         const {method, body: dto, params: { id }} = req;
 
-        if (method === "PUT") {
-            this.meetupsService.updateMeetup(id as string, dto)
-        }
+        if (method === "PUT")
+            await this.meetupsService.updateMeetup(id as string, dto)
 
-        if (method === "PATCH") {
-            this.meetupsService.editMeetup(id as string, dto)
-        }
+        if (method === "PATCH") 
+            await this.meetupsService.editMeetup(id as string, dto)
 
         res.status(204).send();
     }
 
     delete = async (req: Request, res: Response) => {
-        this.meetupsService.deleteMeetup(req.params.id as string)
+        await this.meetupsService.deleteMeetup(req.params.id as string)
         res.status(204).send();
     }
 }

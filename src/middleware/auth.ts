@@ -21,6 +21,6 @@ const initAuth = (usersService: UsersService, secret: string) => {
     passport.use(strategy);
 } 
 
-const withAuth = passport.authenticate("jwt", {session: false});
+const withAuth = passport.authenticate("jwt", { session: false });
 
 export { initAuth, withAuth };
