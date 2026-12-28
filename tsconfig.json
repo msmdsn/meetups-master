@@ -3,12 +3,12 @@
     // File Layout
     "rootDir": "./src",
     "outDir": "./dist",
-    
+
     // Environment Settings
     "module": "nodenext",
     "target": "esnext",
     "lib": ["esnext"],
-    "types": ["node"],
+    "types": ["node", "./src/index.d.ts"],
     "moduleDetection": "force",
     "isolatedModules": true,
     

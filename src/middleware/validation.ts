@@ -1,16 +1,17 @@
 import type { Request, Response, NextFunction } from "express"
 import { type ZodType, treeifyError } from "zod";
 
-type ValidationTarget = "body" | "params" | "query";
+type ValidationTarget = "body" | "query";
 
 export const withValidation = (schema: ZodType, targetField: ValidationTarget = "body") => {
     return (req: Request, res: Response, next: NextFunction) => {
         const result = schema.safeParse(req[targetField]);
-        if (result.success) {
-            req[targetField] = result.data;
-            return next()
+        if (!result.success) {
+            res.status(400).json(treeifyError(result.error));
+            return;
         }
-
-        res.status(400).json(treeifyError(result.error));
+        
+        req[targetField === "query" ? "validatedQuery" : targetField] = result.data;
+        return next()
     } 
 }

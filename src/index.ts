@@ -6,6 +6,7 @@ import { authRouter } from './routes/auth.js';
 const app = express();
 const port = 3000;
 
+app.set("query parser", "extended")
 app.use(express.json());
 
 app.use(authRouter)

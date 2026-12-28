@@ -13,7 +13,6 @@ const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) 
     throw new Error("Missing JWT secret key")
 
-
 const authService = new AuthService(jwtSecret);
 
 const repository = new UsersRepository(pool);

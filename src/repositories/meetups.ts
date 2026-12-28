@@ -1,18 +1,65 @@
 import type { Pool } from "pg";
 import { Meetup } from "../models/meetup.js";
+import type { MeetupFilters } from "../dto/meetup.js";
 
 export class MeetupsRepository {
     private readonly columns = ["id", "title", "description", "tags", "datetime", "location"] as const;
+    private readonly filterColumns = this.columns.filter(col => col !== "id");
+    private readonly multiValueColumns = ["tags"];
     private pool: Pool
 
     constructor(pool: Pool) {
         this.pool = pool;
     }
 
-    async findAll() {
+    async getAll() {
         const result = await this.pool.query<Meetup>(`
-            SELECT ${this.columns} FROM Meetups 
+            SELECT ${this.columns} FROM Meetups
         `);
+        
+        return result.rows;
+    }
+
+    async findAll({sort, pagination, ...filterOptions}: MeetupFilters) {
+        const validFilters = this.filterColumns.filter(col => col in filterOptions);
+
+        const params: unknown[] = [];
+        const conditions = validFilters.map(key => {
+            const value = filterOptions[key];
+            const valueArray = Array.isArray(value) ? value : [value];
+            
+            const filtered = valueArray.filter(x => x != undefined); 
+            if (!filtered.length) return;
+
+            const placeholders = filtered
+                .map((elem) => {
+                    params.push(elem);
+                    return `$${params.length}`;
+                })
+                .join(","); 
+
+            if (this.multiValueColumns.includes(key))
+                return `${key} && ARRAY[${placeholders}]`
+            else
+                return `${key} IN (${placeholders})`
+        }).filter(Boolean)
+
+        const filterQuery = conditions.length ? `
+            WHERE ${conditions.join(" AND ")}
+        ` : "";
+        
+        const paginationQuery = pagination ? `
+            LIMIT ${pagination.size}
+            OFFSET ${pagination.page - 1} * ${pagination.size}
+        ` : "";
+
+        const sortQuery = sort ? `
+            ORDER BY ${sort.by} ${sort.order}
+        ` : ""
+
+        const result = await this.pool.query<Meetup>(`
+            SELECT ${this.columns} FROM Meetups
+        `.concat(filterQuery, sortQuery, paginationQuery), params);
         
         return result.rows;
     }
