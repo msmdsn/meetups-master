@@ -8,7 +8,7 @@ const MAX_PAGE_SIZE = 100;
 
 export const createMeetupDtoSchema = z.object({
     title: z.string().nonempty(),
-    description: z.string().nonempty().optional(),
+    description: z.string().nonempty().optional().transform(x => x ?? null),
     datetime: z.union([
         z.iso.date(),
         z.iso.datetime() 

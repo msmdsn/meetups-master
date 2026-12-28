@@ -4,17 +4,21 @@ import { randomUUIDv7 as uuid } from "node:crypto";
 export class Meetup {
     id: string;
     title: string;
-    description: string;
+    description: string | null;
     datetime: Date;
-    location: string;   // just a name, could be a Geo
+    location: string;   // just a name, could be a Geo type
     tags: string[];     // could be a different entity
+    organizerId: string;
 
-    constructor({ datetime, description, location, tags, title }: CreateMeetupDto, id?: string) {
+    constructor(data: CreateMeetupDto & { organizerId: string }, id?: string) {
+        const { datetime, description, location, tags, title, organizerId } = data
+
         this.id = id ?? uuid();
-        this.datetime = datetime;
+        this.datetime = new Date(datetime);
         this.description = description;
         this.location = location;
-        this.tags = tags;
+        this.tags = tags ?? [];
         this.title = title;
+        this.organizerId = organizerId;
     }
 }

@@ -3,11 +3,7 @@ import { Meetup } from "../models/meetup.js";
 import type { MeetupsRepository } from "../repositories/meetups.js";
 
 export class MeetupsService {
-    private meetupsRepository: MeetupsRepository;
-
-    constructor(repository: MeetupsRepository) {
-        this.meetupsRepository = repository;
-    }
+    constructor(private meetupsRepository: MeetupsRepository) {}
 
     async getMeetup(id: string) {
         const entry = await this.meetupsRepository.findById(id);
@@ -23,13 +19,13 @@ export class MeetupsService {
             return this.meetupsRepository.getAll();
     }
 
-    createMeetup(dto: CreateMeetupDto) {
-        const meetup = new Meetup(dto)
+    createMeetup(dto: CreateMeetupDto, userId: string) {
+        const meetup = new Meetup({...dto, organizerId: userId})
         return this.meetupsRepository.insert(meetup);
     }
 
-    async updateMeetup(id: string, dto: CreateMeetupDto) {
-        const updated = new Meetup(dto, id);
+    async updateMeetup(id: string, dto: CreateMeetupDto, userId: string) {
+        const updated = new Meetup({...dto, organizerId: userId}, id);
         const meetup = await this.meetupsRepository.update(updated);
         if (!meetup) throw new Error("Not Found");
 
@@ -50,5 +46,12 @@ export class MeetupsService {
     async deleteMeetup(id: string) {
         const status = await this.meetupsRepository.remove(id);
         if (!status) throw new Error("Not Found");
+    }
+
+    async checkOwnership({ meetupId, userId } : {userId: string, meetupId: string}) {
+        const meetup = await this.meetupsRepository.findById(meetupId);
+        if (!meetup) throw new Error("Not Found")
+
+        return meetup?.organizerId === userId
     }
 }

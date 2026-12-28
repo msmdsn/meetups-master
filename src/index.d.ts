@@ -1,6 +1,11 @@
 import "express";
-declare module "express" {
-    interface Request {
-        validatedQuery?: object;
+import type { User as UserModel } from "./models/user.ts";
+
+declare global {
+    namespace Express {
+        interface User extends Omit<UserModel, "password"> {};                 
+        interface Request {
+            validatedQuery?: object;
+        }
     }
 }

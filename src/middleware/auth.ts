@@ -11,7 +11,7 @@ const initAuth = (usersService: UsersService, secret: string) => {
             const user = await usersService.getUser(id);
             if (!user) return done(null, false);
 
-            const { password:_, ...safeUser } = user;
+            const { password: _, ...safeUser } = user;
             return done(null, safeUser);
         } catch (error) {
             return done(error);

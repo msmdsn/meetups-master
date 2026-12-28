@@ -3,8 +3,8 @@ import { Meetup } from "../models/meetup.js";
 import type { MeetupFilters } from "../dto/meetup.js";
 
 export class MeetupsRepository {
-    private readonly columns = ["id", "title", "description", "tags", "datetime", "location"] as const;
-    private readonly filterColumns = this.columns.filter(col => col !== "id");
+    private readonly columns = ["id", "title", "description", "tags", "datetime", "location", "\"organizerId\""] as const;
+    private readonly filterColumns = this.columns.filter(col => col !== "id" && col !== "\"organizerId\"");
     private readonly multiValueColumns = ["tags"];
     private pool: Pool
 
@@ -73,21 +73,21 @@ export class MeetupsRepository {
         return result.rows[0];    
     }
 
-    async insert({ id, title, description, tags, datetime, location }: Meetup) {
+    async insert({ id, title, description, tags, datetime, location, organizerId }: Meetup) {
         const columnsString = this.columns.join(",");
 
         const result = await this.pool.query<Meetup>(`
             INSERT INTO Meetups (${columnsString})
             VALUES (${this.columns.map((_, i) => `$${i + 1}`)})
             RETURNING ${columnsString}
-        `, [id, title, description, tags, datetime, location])
+        `, [id, title, description, tags, datetime, location, organizerId])
 
         return result.rows[0] || null;
     }
 
-    async update({ id, title, description, tags, datetime, location }: Meetup) {
+    async update({ id, title, description, tags, datetime, location, organizerId }: Meetup) {
         const columns = this.columns.slice(1);
-        const values = [title, description, tags, datetime, location]
+        const values = [title, description, tags, datetime, location, organizerId]
         
         const result = await this.pool.query<Meetup>(`
             UPDATE Meetups 
