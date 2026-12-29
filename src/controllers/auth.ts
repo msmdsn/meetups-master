@@ -1,5 +1,5 @@
 import type { LoginDto, SignupDto } from "../dto/auth.js";
-import type { AuthService } from "../services/auth.js";
+import type { AuthService, TokenData } from "../services/auth.js";
 import type { UsersService } from "../services/users.js";
 
 import type { Request, Response } from "express"
@@ -7,10 +7,21 @@ import type { Request, Response } from "express"
 class AuthController {
     private authService: AuthService;
     private usersService: UsersService;
+    private static readonly tokenCookieName = "refresh";
 
     constructor(authService: AuthService, usersService: UsersService ) {
         this.authService = authService;
         this.usersService = usersService;
+    }
+
+    private storeSession = async (res: Response, { token, expiresIn }: TokenData, userId: string) => {
+        await this.authService.storeSession({ token, expiresIn }, userId)
+
+        res.cookie(
+            AuthController.tokenCookieName, 
+            token, 
+            { httpOnly: true, maxAge: expiresIn * 1000, sameSite: "lax" }
+        );
     }
 
     signup = async (req: Request, res: Response) => {
@@ -22,7 +33,10 @@ class AuthController {
         const hashed = await this.authService.hash(password);
         const { id } = await this.usersService.addUser({ username, password: hashed, isOrganizer })
 
-        res.status(201).json({ token: this.authService.getAccessToken(id) });
+        const [access, refresh] = this.authService.getTokenPair(id);
+        await this.storeSession(res, refresh, id);
+
+        res.status(201).json({ token: access });
     }
 
     login = async (req: Request, res: Response) => {
@@ -33,7 +47,31 @@ class AuthController {
 
         if (!user || !isValid) throw new Error("Invalid Credentials");
 
-        res.json({ token: this.authService.getAccessToken(user.id) });
+        const [access, refresh] = this.authService.getTokenPair(user.id);
+        await this.storeSession(res, refresh, user.id);
+        
+        res.json({ token: access });
+    }
+
+    refresh = async (req: Request, res: Response) => {
+        if (!(req.cookies && AuthController.tokenCookieName in req.cookies)) 
+            throw new Error("Internal")
+
+        const tokenCookie = req.cookies[AuthController.tokenCookieName];
+        const session = await this.authService.getSession(tokenCookie);
+
+        console.log(tokenCookie, session)
+
+        if (!session || session.expiresAt < new Date()) {
+            res.status(401).send()
+            return;
+        }
+
+        const { userId } = session;
+        const [access, refreshToken] = this.authService.getTokenPair(userId);
+        await this.storeSession(res, refreshToken, userId);
+        
+        res.status(201).json({ token: access });
     }
 }
 

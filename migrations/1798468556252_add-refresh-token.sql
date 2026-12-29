@@ -1,0 +1,11 @@
+-- Up Migration
+
+CREATE TABLE IF NOT EXISTS Sessions(
+    "userId" UUID NOT NULL UNIQUE PRIMARY KEY REFERENCES Users(id) ON DELETE CASCADE,
+    token TEXT NOT NULL UNIQUE,
+    "expiresAt" TIMESTAMPTZ NOT NULL
+);
+
+-- Down Migration
+
+DROP TABLE Sessions;
