@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import { Meetup } from "../models/meetup.js";
-import type { MeetupFilters } from "../dto/meetup.js";
+import type { MeetupFilters, MeetupSearch } from "../dto/meetup.js";
 
 export class MeetupsRepository {
     private readonly columns = ["id", "title", "description", "tags", "datetime", "location", "\"organizerId\""] as const;
@@ -20,20 +20,20 @@ export class MeetupsRepository {
         return result.rows;
     }
 
-    async findAll({sort, pagination, ...filterOptions}: MeetupFilters) {
-        const validFilters = this.filterColumns.filter(col => col in filterOptions);
+    getFilterQuery(filters: MeetupFilters) {
+        const validFilters = this.filterColumns.filter(col => col in filters);
+        const params: unknown[] = []
 
-        const params: unknown[] = [];
         const conditions = validFilters.map(key => {
-            const value = filterOptions[key];
+            const value = filters[key];
             const valueArray = Array.isArray(value) ? value : [value];
             
             const filtered = valueArray.filter(x => x != undefined); 
             if (!filtered.length) return;
 
             const placeholders = filtered
-                .map((elem) => {
-                    params.push(elem);
+                .map((value) => {
+                    params.push(value);
                     return `$${params.length}`;
                 })
                 .join(","); 
@@ -44,9 +44,15 @@ export class MeetupsRepository {
                 return `${key} IN (${placeholders})`
         }).filter(Boolean)
 
-        const filterQuery = conditions.length ? `
+        const query = conditions.length ? `
             WHERE ${conditions.join(" AND ")}
         ` : "";
+
+        return [query, params] as const
+    }
+
+    async findAll({sort, pagination, ...filterOptions}: MeetupSearch) {
+        const [filterQuery, filterParams] = this.getFilterQuery(filterOptions)
         
         const paginationQuery = pagination ? `
             LIMIT ${pagination.size}
@@ -59,7 +65,7 @@ export class MeetupsRepository {
 
         const result = await this.pool.query<Meetup>(`
             SELECT ${this.columns} FROM Meetups
-        `.concat(filterQuery, sortQuery, paginationQuery), params);
+        `.concat(filterQuery, sortQuery, paginationQuery), filterParams);
         
         return result.rows;
     }

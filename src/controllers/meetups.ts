@@ -16,7 +16,7 @@ class MeetupsController {
     }
 
     getAll = async (req: Request, res: Response) => {
-        const data = await this.meetupsService.getAllMeetups(req.validatedQuery);
+        const data = await this.meetupsService.searchMeetups(req.validatedQuery);
         res.status(200).json(data);
     }
 

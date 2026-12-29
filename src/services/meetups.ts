@@ -1,4 +1,4 @@
-import type { CreateMeetupDto, MeetupFilters, UpdateMeetupDto } from "../dto/meetup.js";
+import type { CreateMeetupDto, MeetupSearch, UpdateMeetupDto } from "../dto/meetup.js";
 import { Meetup } from "../models/meetup.js";
 import type { MeetupsRepository } from "../repositories/meetups.js";
 
@@ -12,7 +12,7 @@ export class MeetupsService {
         return entry;
     }
 
-    getAllMeetups(filters?: MeetupFilters) {
+    searchMeetups(filters?: MeetupSearch) {
         if (filters)
             return this.meetupsRepository.findAll(filters);
         else

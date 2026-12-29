@@ -20,12 +20,12 @@ class AuthController {
         res.cookie(
             AuthController.tokenCookieName, 
             token, 
-            { httpOnly: true, maxAge: expiresIn * 1000, sameSite: "lax" }
+            { httpOnly: true, maxAge: expiresIn * 1000 }
         );
     }
 
     signup = async (req: Request, res: Response) => {
-        const { username, password, isOrganizer = false } = (req.body ?? {}) as SignupDto;
+        const { username, password, isOrganizer = false } = req.body as SignupDto;
         
         const user = await this.usersService.getUserByUsername(username); 
         if (user) throw new Error("Invalid Credentials");
