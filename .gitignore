@@ -2,3 +2,4 @@ node_modules
 dist
 compose.yaml
 .env
+swagger-schema.json

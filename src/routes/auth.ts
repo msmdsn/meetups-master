@@ -26,6 +26,8 @@ const controller = new AuthController(authService, usersService);
 initAuth(usersService, jwtSecret);
 
 export const authRouter = Router()
-    .post("/login", withValidation(loginDtoSchema), controller.login)
-    .post("/signup", withValidation(signupDtoSchema), controller.signup)
-    .post("/refresh", cookieParser(), controller.refresh)
+ /* #swagger.requestBody = { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/LoginDto" } } } } */
+authRouter.post("/login", withValidation(loginDtoSchema), controller.login);
+/* #swagger.requestBody = { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/SignupDto" } } } } */
+authRouter.post("/signup", withValidation(signupDtoSchema), controller.signup);
+authRouter.post("/refresh", cookieParser(), controller.refresh);

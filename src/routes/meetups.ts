@@ -13,12 +13,14 @@ const repository = new MeetupsRepository(pool);
 const service = new MeetupsService(repository);
 const controller = new MeetupsController(service); 
 
-export const meetupsRouter = Router()
-    .use(withAuth)
-    .get("/", withValidation(meetupFilterSchema, "query"), controller.getAll)
-    .get("/:id", controller.getById)
-    .use(withWritePermissions)
-    .post("/", withValidation(createMeetupDtoSchema), controller.create)
-    .put("/:id", withOwnership(service), withValidation(createMeetupDtoSchema), controller.update)
-    .patch("/:id", withOwnership(service), withValidation(updateMeetupDtoSchema), controller.update)
-    .delete("/:id", withOwnership(service), controller.delete);
+export const meetupsRouter = Router();
+
+meetupsRouter.use(withAuth);
+meetupsRouter.get("/", withValidation(meetupFilterSchema, "query"), controller.getAll);
+meetupsRouter.get("/:id", controller.getById);
+
+meetupsRouter.use(withWritePermissions);
+meetupsRouter.post("/", withValidation(createMeetupDtoSchema), controller.create);
+meetupsRouter.put("/:id", withOwnership(service), withValidation(createMeetupDtoSchema), controller.update);
+meetupsRouter.patch("/:id", withOwnership(service), withValidation(updateMeetupDtoSchema), controller.update);
+meetupsRouter.delete("/:id", withOwnership(service), controller.delete);

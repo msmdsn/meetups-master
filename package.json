@@ -6,9 +6,11 @@
   "private": "true",
   "type": "module",
   "scripts": {
-    "migrate": "node-pg-migrate",
-    "start": "tsc && node --env-file-if-exists=.env dist/index.js",
-    "dev": "node --env-file=.env --import tsx --watch src/index.ts"
+    "dev": "node --env-file=.env --import tsx --watch src/index.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "swagger": "tsc && tsx src/swagger.ts",
+    "migrate": "node-pg-migrate"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -19,6 +21,7 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -31,8 +34,10 @@
     "@types/passport": "^1.0.17",
     "@types/passport-jwt": "^4.0.2",
     "@types/pg": "^8.23.1",
+    "@types/swagger-ui-express": "^4.1.8",
     "dotenv": "^18.0.10",
     "node-pg-migrate": "^9.0.1",
+    "swagger-autogen": "^2.23.7",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }
