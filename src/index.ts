@@ -1,3 +1,5 @@
+import "./cron-jobs.js";
+
 import express from 'express';
 import { meetupsRouter } from './routes/meetups.js';
 import { errorHandler } from './middleware/error-handler.js';
