@@ -60,8 +60,6 @@ class AuthController {
         const tokenCookie = req.cookies[AuthController.tokenCookieName];
         const session = await this.authService.getSession(tokenCookie);
 
-        console.log(tokenCookie, session)
-
         if (!session || session.expiresAt < new Date()) {
             res.status(401).send()
             return;

@@ -23,7 +23,6 @@ class AuthRepository {
     }
 
     async findBy(key: typeof this.columns[number], value: string) {
-        console.log(`${key}: ${value}`)
         if (!this.columns.includes(key)) return null;
 
         const result = await this.pool.query<Session>(`

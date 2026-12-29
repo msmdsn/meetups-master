@@ -32,13 +32,11 @@ class AuthService {
             expiresIn: AuthService.refreshTokenLifetime
         }
 
-        console.log({access, refreshData});
         return [access, refreshData] as const
     }
 
     storeSession = async ({ token, expiresIn }: TokenData, userId: string) => {
         const hashed = crypto.hash("sha-256", token);
-        console.log("storeSession", hashed)
 
         const expiresAt = new Date();
         expiresAt.setSeconds(expiresAt.getSeconds() + expiresIn);
@@ -51,8 +49,6 @@ class AuthService {
 
     getSession = (token: string) => {
         const hashed = crypto.hash("sha-256", token);
-        console.log("getSession", hashed)
-
         return this.repository.findBy("token", hashed)
     }
 }
