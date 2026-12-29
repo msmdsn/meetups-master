@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "migrate": "node-pg-migrate",
-    "start": "tsc && node --env-file=.env dist/index.js",
+    "start": "tsc && node --env-file-if-exists=.env dist/index.js",
     "dev": "node --env-file=.env --import tsx --watch src/index.ts"
   },
   "dependencies": {

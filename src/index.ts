@@ -6,7 +6,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { authRouter } from './routes/auth.js';
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT;
 
 app.set("query parser", "extended")
 app.use(express.json());
